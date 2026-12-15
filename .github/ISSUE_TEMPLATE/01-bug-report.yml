@@ -1,6 +1,7 @@
 name: 问题反馈 / Bug Report
 description: 创建问题反馈帮助我们定位问题和改进。/ Create a report to help us improve.
 title: "【BUG】"
+type: Bug
 labels:
   - bug
 body:
