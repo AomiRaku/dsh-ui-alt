@@ -3,7 +3,6 @@ description: 创建问题反馈帮助我们定位问题和改进。/ Create a re
 title: "【BUG】"
 labels:
   - bug
-assignees: []
 body:
   - type: input
     id: dsh-version

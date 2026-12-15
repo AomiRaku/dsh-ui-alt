@@ -3,7 +3,6 @@ description: 提出新的功能建议 / Suggest an idea for this project
 title: "【Suggestion】"
 labels:
   - enhancement
-assignees: []
 body:
   - type: textarea
     id: description
