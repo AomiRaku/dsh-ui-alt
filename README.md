@@ -163,7 +163,7 @@ plugin_manager install_bundle target=<本仓库绝对路径>
 
 下面这些宿主细节升级后可能失效，失效时表现为对应的那一条样式不再生效，不会报错：
 
-- CSS module 类名后缀：`_sessionRow`、`_projectRow`、`_title`、`_dialog_`、`_navCell`、`_navTitle`、`_close`、`_optionRow` 等。
+- CSS module 类名后缀：`_sessionRow`、`_projectRow`、`_title`、`_dialog`、`_navCell`、`_navTitle`、`_close`、`_optionRow` 等。
 - 插槽包装：`[data-slot-item]`（0.3.0 起每个槽位贡献外都有一层 `display:contents` 包装，状态行余额依赖它定位最后一个统计项）。
 - 状态行：`[data-composer-dock]`、`[data-composer-stat]`。
 - 设置面板 DOM：`_overlay` / `_panel` / `_navTitle` / `_navList` / `_navCell` / `_header` / `_close`。

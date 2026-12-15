@@ -6,7 +6,7 @@ window.__ModuleLoader__.load({
 
     const STORAGE_KEY = 'dsh-ui-alt:prefs:v1';
     /* 发版时与 package.json 的 version 一起改：设置页底部会显示这两个值 */
-    const VERSION = '0.2.451';
+    const VERSION = '0.2.452';
     const UPDATED = '2026-12-15';
     const DEFAULTS = {
       radiusDensity: true,
@@ -309,17 +309,18 @@ html[data-dcc-radius="on"] {
   --dsw-radius-panel: 12px !important;
   --dsw-corner-shape: round !important;
 }
+/* 0.3.0 起 CSS module 类名是 <hash>_<name>（如 YND1Ca_dialog），按类名 token
+   匹配；元素带附加类时该 token 后面是空格，所以同时覆盖带空格的写法。 */
 html[data-dcc-radius="on"] [class$="_dialog"],
+html[data-dcc-radius="on"] [class*="_dialog "],
 html[data-dcc-radius="on"] [class$="_menu"],
+html[data-dcc-radius="on"] [class*="_menu "],
 html[data-dcc-radius="on"] [class$="_card"],
+html[data-dcc-radius="on"] [class*="_card "],
 html[data-dcc-radius="on"] [class$="_panel"],
-html[data-dcc-radius="on"] [class$="_popover"],
+html[data-dcc-radius="on"] [class*="_panel "],
 html[data-dcc-radius="on"] [class$="_modal"],
-/* 内置组件的 CSS module 类名是 _dialog_hash_n 这种三段式，上面按后缀匹配不到 */
-html[data-dcc-radius="on"] [class*="_dialog_"],
-html[data-dcc-radius="on"] [class*="_menu_"],
-html[data-dcc-radius="on"] [class*="_modal_"],
-html[data-dcc-radius="on"] [class*="_popover_"] {
+html[data-dcc-radius="on"] [class*="_modal "] {
   border-radius: var(--dsw-radius-lg) !important;
 }
 html[data-dcc-radius="on"][data-windows-titlebar] [class*="_frame"] {
@@ -366,12 +367,10 @@ html[data-dcc-radius="on"] body {
   --dsw-shadow-lv2: 0 2px 6px rgba(0, 0, 0, .05) !important;
   --dsw-shadow-lv3: 0 8px 24px rgba(0, 0, 0, .10) !important;
 }
-/* 宿主只在 _preview / _media 这两个浮层上单独定义了这个变量，压住它们本身即可。
-   早先用 body * 给每个元素都写一遍，会把这套声明的失效范围放大到全文档，
-   悬停/滚动时样式重算明显变慢，已收窄。 */
-html[data-dcc-radius="on"] body,
-html[data-dcc-radius="on"] [class*="_preview_"],
-html[data-dcc-radius="on"] [class*="_media_"] {
+/* 0.3.0 的主题只在全局定义一次 --dsw-elevation-panel，悬停卡片等浮层直接
+   消费这个变量，不再像旧版那样在 _preview / _media 元素上各自定义，所以压住
+   body 即可；不要去写 body *，那会把失效范围放大到全文档。 */
+html[data-dcc-radius="on"] body {
   --dsw-elevation-panel: var(--dsw-elevation-stroke), 0 2px 6px rgba(0, 0, 0, .04) !important;
 }
 
