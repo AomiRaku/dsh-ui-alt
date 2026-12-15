@@ -6,7 +6,7 @@ window.__ModuleLoader__.load({
 
     const STORAGE_KEY = 'dsh-ui-alt:prefs:v1';
     /* 发版时与 package.json 的 version 一起改：设置页底部会显示这两个值 */
-    const VERSION = '0.2.450';
+    const VERSION = '0.2.451';
     const UPDATED = '2026-12-15';
     const DEFAULTS = {
       radiusDensity: true,
@@ -1226,15 +1226,14 @@ html[data-dcc-stats="on"] [class*="_dock"] > [class*="_root"]:has(button[aria-ha
    旁边的速率/缓存是 React 自己渲染的，更新时只改文本；外挂节点会在
    React 重排子节点时被摘掉，于是每次刷新都闪一下——伪元素没有这个问题。
 
-   0.3.0 起插槽会把每个贡献包一层 display:contents 的 [data-slot-item]，
-   activity / usage 两个锚点不再是兄弟，「后面没有其他统计项」这个判断在
-   每个包装里都成立，于是两个锚点各挂一个伪元素，出现两个余额。
-   所以这里按包装层的兄弟关系找最后一个含统计项的包装；旧版没有包装时
-   仍按锚点本身的兄弟关系判断（并排除被包装覆盖的情况）。
+   目标版本 DSH 0.3.0-rc.2+：插槽会给每个槽位贡献包一层 display:contents
+   的 [data-slot-item]，activity / usage 两个锚点 [data-composer-stat] 不再
+   互为兄弟，所以按包装层的兄弟关系找最后一个含统计项的包装，只在它里面
+   的锚点上挂伪元素。
    注意不能把 :has() 嵌进 :has() 的参数里——CSS 选择器不允许嵌套 :has，
-   整条规则会失效（余额整个消失）。这里用 :not(:has(~ ... 后代)) 代替。 */
-html[data-dcc-balance="on"] [data-composer-dock] [data-slot-item]:has([data-composer-stat]):not(:has(~ [data-slot-item] [data-composer-stat])) [data-composer-stat]::after,
-html[data-dcc-balance="on"] [data-composer-stat]:not([data-slot-item] *):not(:has(~ [data-composer-stat]))::after {
+   整条规则会失效（余额整个消失）。这里用 :not(:has(~ ... 后代)) 描述
+   「后面的包装里还有统计项」。 */
+html[data-dcc-balance="on"] [data-composer-dock] [data-slot-item]:has([data-composer-stat]):not(:has(~ [data-slot-item] [data-composer-stat])) [data-composer-stat]::after {
   content: var(--dcc-balance-text, '');
   display: inline-flex;
   align-items: center;
@@ -1254,8 +1253,7 @@ html[data-dcc-balance="on"] [data-composer-stat]:not([data-slot-item] *):not(:ha
   background-size: 16px 16px;
 }
 /* 低于阈值时整段变红 */
-html[data-dcc-balance="on"][data-dcc-balance-low="on"] [data-composer-dock] [data-slot-item]:has([data-composer-stat]):not(:has(~ [data-slot-item] [data-composer-stat])) [data-composer-stat]::after,
-html[data-dcc-balance="on"][data-dcc-balance-low="on"] [data-composer-stat]:not([data-slot-item] *):not(:has(~ [data-composer-stat]))::after {
+html[data-dcc-balance="on"][data-dcc-balance-low="on"] [data-composer-dock] [data-slot-item]:has([data-composer-stat]):not(:has(~ [data-slot-item] [data-composer-stat])) [data-composer-stat]::after {
   color: var(--dsw-alias-state-error-primary);
 }
 /* 设置页的数值输入框 */
@@ -1975,7 +1973,7 @@ html[data-dcc-logo="hidden"] [class*="_logoRow"] {
       const onPrefs = (event) => {
         if (!event.detail) return;
         const key = event.detail.key;
-        if (key !== 'compactHeader' && key !== 'compactHeaderFull') return;
+        if (key !== 'compactHeader') return;
         if (prefTimer !== null) clearTimeout(prefTimer);
         prefTimer = window.setTimeout(() => {
           prefTimer = null;

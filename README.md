@@ -70,6 +70,8 @@
 
 ## 安装
 
+本插件面向 DSH 0.3.0-rc.2 及以上版本（`package.json` 的 `engines.dsh` 声明为 `>=0.3.0-rc.2`），不再兼容更早版本。
+
 在 DeepSeek Harness 里用插件管理器安装本仓库目录：
 
 ```text
@@ -161,7 +163,9 @@ plugin_manager install_bundle target=<本仓库绝对路径>
 
 下面这些宿主细节升级后可能失效，失效时表现为对应的那一条样式不再生效，不会报错：
 
-- CSS module 类名后缀：`_sessionRow`、`_projectRow`、`_title`、`_dialog_`、`_menu_`、`_navCell`、`_navTitle`、`_close`、`_optionRow` 等。
+- CSS module 类名后缀：`_sessionRow`、`_projectRow`、`_title`、`_dialog_`、`_navCell`、`_navTitle`、`_close`、`_optionRow` 等。
+- 插槽包装：`[data-slot-item]`（0.3.0 起每个槽位贡献外都有一层 `display:contents` 包装，状态行余额依赖它定位最后一个统计项）。
+- 状态行：`[data-composer-dock]`、`[data-composer-stat]`。
 - 设置面板 DOM：`_overlay` / `_panel` / `_navTitle` / `_navList` / `_navCell` / `_header` / `_close`。
 - Windows 变量：`--dsh-windows-titlebar-height`、`--dsh-windows-content-radius`。
 - 主题 token：`--dsw-alias-*`、`--dsw-radius-*`、`--dsw-corner-shape`。
