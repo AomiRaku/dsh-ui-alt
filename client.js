@@ -6,8 +6,8 @@ window.__ModuleLoader__.load({
 
     const STORAGE_KEY = 'dsh-ui-alt:prefs:v1';
     /* 发版时与 package.json 的 version 一起改：设置页底部会显示这两个值 */
-    const VERSION = '0.2.446';
-    const UPDATED = '2026-11-23';
+    const VERSION = '0.2.447';
+    const UPDATED = '2026-12-15';
     const DEFAULTS = {
       radiusDensity: true,
       invertNewSession: true,
@@ -19,7 +19,6 @@ window.__ModuleLoader__.load({
       uiTransition: true,
       disableMenuBlur: true,
       sessionDot: false,
-      hideHoverCard: true,
       hideRowButtons: true,
       headerFade: true,
       compactHeader: true,
@@ -69,7 +68,6 @@ window.__ModuleLoader__.load({
       root.dataset.dccTextDim = prefs.softenDarkText ? 'on' : 'off';
       root.dataset.dccTransition = prefs.uiTransition ? 'on' : 'off';
       root.dataset.dccMenuBlur = prefs.disableMenuBlur ? 'on' : 'off';
-      root.dataset.dccHover = prefs.hideHoverCard ? 'off' : 'on';
       root.dataset.dccRowButtons = prefs.hideRowButtons ? 'on' : 'off';
       root.dataset.dccHeaderFade = prefs.headerFade ? 'on' : 'off';
       root.dataset.dccCompactHeader = prefs.compactHeader ? 'on' : 'off';
@@ -646,14 +644,6 @@ html[data-dcc-enabled="on"] body[data-ds-dark-theme] [data-menu-material] {
 }
 html[data-dcc-enabled="on"] body[data-ds-dark-theme] :where([role="dialog"], [role="listbox"], [role="menu"]):not([data-menu-material]) {
   --dcc-menu-fallback: color-mix(in oklab, var(--dsw-alias-bg-layer-1) 82%, #fff);
-}
-
-/* 禁用悬停卡片时直接隐藏卡片本体。
-   新版的卡片是预渲染的常驻节点，悬停时只改 left/top 不改结构，
-   所以拦事件没有用；它带 --dsh-hover-preview-fade 这个专有变量，用它精确定位。 */
-html[data-dcc-hover="off"] [class*="_card_"][style*="--dsh-hover-preview-fade"],
-html[data-dcc-hover="off"] [class*="_card_"][data-closing] {
-  display: none !important;
 }
 
 /* 快照里的遮罩：
@@ -1700,83 +1690,6 @@ html[data-dcc-logo="hidden"] [class*="_logoRow"] {
         document.removeEventListener('focusin', onPointer, true);
         const marked = document.querySelectorAll('[data-dcc-hidden]');
         for (const el of marked) el.removeAttribute('data-dcc-hidden');
-      };
-    }
-
-    /**
-     * 「移除工作区与会话悬停提示」不能只把卡片藏起来：
-     * 宿主仍在监听「进入行」这件事，800ms 后照样渲染卡片内容、做 fixed 定位，
-     * 卡顿正是从这里来的。这里在捕获阶段截住「从行外进入行」的那一次 pointerover，
-     * React 收不到事件，卡片根本不会打开。
-     * 行内元素之间的移动照常放行，所以按钮的 Tooltip 不受影响。
-     */
-    function installHoverCardBlocker() {
-      const ROW = '[class*="_sessionRow"], [class*="_projectRow"], [class*="_searchResultRow"]';
-      /* 最近一次「进入行」的时间戳，供下面的定时器过滤使用 */
-      let lastRowHoverAt = 0;
-
-      const onOver = (event) => {
-        if (document.documentElement.dataset.dccEnabled !== 'on') return;
-        if (document.documentElement.dataset.dccHover !== 'off') return;
-        const target = event.target;
-        if (!(target instanceof Element)) return;
-        const row = target.closest(ROW);
-        if (row === null) return;
-        /* 已经在行内移动，不是「进入」，放行给宿主 */
-        const related = event.relatedTarget;
-        if (related instanceof Node && row.contains(related)) return;
-        lastRowHoverAt = Date.now();
-        /* 用 stopImmediatePropagation 而不是 stopPropagation：
-           宿主的悬停计时器只要收到「进入」就会挂上，同层的监听器也得一并掐断。 */
-        event.stopImmediatePropagation();
-      };
-
-      /* 宿主是在「进入行」之后用 setTimeout 排一个延迟，到点才真的取数并渲染。
-         事件层抢不过它的注册顺序，所以改从这里掐：只丢弃悬停进入后极短时间内
-         注册、且延迟落在该区间里的那一个，其余定时器全部放行。 */
-      const originalSetTimeout = window.setTimeout;
-      const patchedSetTimeout = function (fn, delay, ...rest) {
-        if (document.documentElement.dataset.dccHover === 'off'
-          && typeof delay === 'number'
-          && delay >= 300 && delay <= 2000
-          && Date.now() - lastRowHoverAt < 400) {
-          return 0;
-        }
-        return originalSetTimeout.call(this, fn, delay, ...rest);
-      };
-      window.setTimeout = patchedSetTimeout;
-      const onMove = (event) => {
-        if (document.documentElement.dataset.dccHover !== 'off') return;
-        const target = event.target;
-        if (!(target instanceof Element)) return;
-        if (target.closest(ROW) === null) return;
-        /* 行内移动也要刷新时间戳：宿主随时可能因为一次移动重新排上延迟调用，
-           只在「进入」时记一次的话，停留久了时间戳过期，定时器就漏过去了。 */
-        lastRowHoverAt = Date.now();
-        event.stopImmediatePropagation();
-      };
-
-      /* 放在 window 捕获阶段：这是事件流最早的位置，先于 React 挂在 root 容器上的
-         onPointerOverCapture，才能保证宿主那一层完全收不到「进入行」这件事。
-         新版悬停卡片还会用 pointerenter / mouseenter 那条路径，一并截住。
-         document 上再挂一层，覆盖宿主把监听挂在 document 的情况。 */
-      window.addEventListener('pointerover', onOver, true);
-      window.addEventListener('pointerenter', onOver, true);
-      window.addEventListener('mouseenter', onOver, true);
-      window.addEventListener('pointermove', onMove, true);
-      window.addEventListener('mousemove', onMove, true);
-      document.addEventListener('pointerover', onOver, true);
-      document.addEventListener('pointermove', onMove, true);
-      return () => {
-        /* 还原 setTimeout，避免插件卸载后仍影响全局定时器 */
-        if (window.setTimeout === patchedSetTimeout) window.setTimeout = originalSetTimeout;
-        window.removeEventListener('pointerover', onOver, true);
-        window.removeEventListener('pointerenter', onOver, true);
-        window.removeEventListener('mouseenter', onOver, true);
-        window.removeEventListener('pointermove', onMove, true);
-        window.removeEventListener('mousemove', onMove, true);
-        document.removeEventListener('pointerover', onOver, true);
-        document.removeEventListener('pointermove', onMove, true);
       };
     }
 
@@ -3155,12 +3068,6 @@ html[data-dcc-logo="hidden"] [class*="_logoRow"] {
             onChange: update('dimSessions'),
           }),
           h(Row, {
-            title: zh ? '移除工作区与会话悬停详情卡片' : 'Remove workspace and session hover cards',
-            desc: zh ? '悬停在侧栏工作区、会话上时，不再显示详情卡片。使滚动更流畅。' : 'Hovering a workspace or session no longer shows a details card, which keeps scrolling smooth.',
-            checked: prefs.hideHoverCard,
-            onChange: update('hideHoverCard'),
-          }),
-          h(Row, {
             title: zh ? '隐藏会话悬停多余按钮' : 'Hide extra session-row buttons',
             desc: zh ? '隐藏会话悬停时除了菜单和置顶之外的其他按钮，避免拥挤遮盖过多标题。\n正常情况下这些按钮都已经在右键菜单中包含。若其他插件添加的按钮未在右键菜单包含，可以关闭此功能。' : 'Hide every button on a hovered session row except the "…" menu and pin, so they stop crowding the title.\nThese actions are normally in the right-click menu too; turn this off if a plugin adds a button that is not.',
             checked: prefs.hideRowButtons,
@@ -3331,7 +3238,6 @@ html[data-dcc-logo="hidden"] [class*="_logoRow"] {
           }
           const removeNewSessionRow = installNewSessionRow();
           const removeRowActionFilter = installRowActionFilter();
-          const removeHoverCardBlocker = installHoverCardBlocker();
           const removeViewSwitcher = installViewSwitcher();
           const removeBalance = installBalancePill(ctx);
           const removeBootCover = installBootCover(readPrefs());
@@ -3346,7 +3252,6 @@ html[data-dcc-logo="hidden"] [class*="_logoRow"] {
             removeCss();
             removeNewSessionRow();
               removeRowActionFilter();
-            removeHoverCardBlocker();
             removeViewSwitcher();
             removeBalance();
             removeBootCover();
@@ -3368,7 +3273,6 @@ html[data-dcc-logo="hidden"] [class*="_logoRow"] {
             delete root.dataset.dccTextDim;
             delete root.dataset.dccTransition;
             delete root.dataset.dccMenuBlur;
-            delete root.dataset.dccHover;
             delete root.dataset.dccRowButtons;
             delete root.dataset.dccCompactHeader;
             delete root.dataset.dccCollapse;

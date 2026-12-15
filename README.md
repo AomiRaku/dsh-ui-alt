@@ -34,7 +34,6 @@
 | 导航折叠 | 开 | 导航下方显示折叠箭头，可展开和收起 |
 | 弱化工作区名称 | 开 | 工作区名称弱化，使工作区和会话更易区分 |
 | 会话前圆点 | 关 | 在侧栏工作区会话前显示一个圆点标记 |
-| 移除工作区与会话悬停详情卡片 | 开 | 悬停在侧栏工作区、会话上时不再显示详情卡片。实现上会丢弃宿主为卡片排的延迟调用，避免悬停后仍在后台取数导致滚动卡顿 |
 | 隐藏会话悬停多余按钮 | 开 | 悬停会话行时只保留菜单和置顶，其余按钮（含插件添加的）隐藏；若有插件按钮未在右键菜单中，可关闭 |
 
 **会话标题栏**
@@ -100,7 +99,6 @@ plugin_manager install_bundle  target=<本仓库绝对路径>
 | `data-dcc-transition` | `on` / `off` |
 | `data-dcc-menu-blur` | `on` / `off` |
 | `data-dcc-full` | `on` / `off` |
-| `data-dcc-hover` | `on` / `off` |
 | `data-dcc-row-buttons` | `on` / `off` |
 | `data-dcc-header-fade` | `on` / `off` |
 | `data-dcc-compact-header` | `on` / `off` |
@@ -135,7 +133,6 @@ dsh-ui-alt/
   - `installViewSwitcher()`：把视图标签行换成一个下拉按钮，展开后列出全部视图。
   - `installBalancePill()`：在状态行显示账户余额，每 40 秒刷新一次。
   - `installRowActionFilter()`：悬停会话行时只保留菜单和置顶按钮。
-  - `installHoverCardBlocker()`：拦截宿主的悬停卡片触发事件与延迟取数。
   - `installMenuOrigin()`：记录点击坐标，让菜单从点击处展开。
   - `installDialogExit()`：接管对话框移除，补一段退场动画。
   - `installBootCover()`：启动时的过渡遮罩。
@@ -174,7 +171,6 @@ plugin_manager install_bundle target=<本仓库绝对路径>
 
 - 克隆出来的新会话行没有原按钮的 Tooltip 与快捷键提示（点击行为已转发）。
 - 设置返回按钮依赖宿主的 `_navTitle` / `_close` 类名。
-- 侧栏悬停卡片是预渲染的常驻节点，悬停后宿主会排一个延迟调用去取数。插件在事件层抢不到它的注册顺序，改为在悬停进入后的极短窗口内丢弃该延迟调用；其余定时器全部放行。
 - 余额取自宿主账户接口，未登录或接口不可用时该项不显示；余额每 40 秒刷新一次。
 - 余额警告阈值只接受非负数值，负数或非法输入会被归零。
 - 菜单与对话框动画依赖宿主的 `data-menu-material` / `data-menu-phase` 标记；宿主若改名，动画会静默失效。
