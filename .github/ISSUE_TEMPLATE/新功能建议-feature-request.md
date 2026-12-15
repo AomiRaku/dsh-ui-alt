@@ -2,7 +2,7 @@
 name: 新功能建议/Feature request
 about: 提出新的功能建议/Suggest an idea for this project
 title: "【Suggestion】"
-labels: enhancement
+labels: bug, enhancement
 assignees: ''
 
 ---
