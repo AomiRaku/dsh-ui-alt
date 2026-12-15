@@ -1,0 +1,21 @@
+name: 其他议题 / Other Issue
+description: 非问题反馈或功能建议的其他议题。/ Other topics that are not bug reports or feature requests.
+title: ""
+labels:
+  - Other Topic
+assignees: []
+body:
+  - type: markdown
+    attributes:
+      value: |
+        讨论、聊天、公告等其他议题。
+        请勿使用此模板进行问题反馈或功能建议。
+        For discussions, chats, announcements, and other general issues.
+        Please do not use this template for bug reports or feature requests.
+  - type: textarea
+    id: content
+    attributes:
+      label: 内容 / Content
+      description: 请描述你想讨论的内容。/ Please describe what you would like to discuss.
+    validations:
+      required: true

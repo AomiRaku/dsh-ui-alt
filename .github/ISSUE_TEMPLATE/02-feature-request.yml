@@ -1,0 +1,21 @@
+name: 新功能建议 / Feature request
+description: 提出新的功能建议 / Suggest an idea for this project
+title: "【Suggestion】"
+labels:
+  - enhancement
+assignees: []
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: 描述 / Description
+      description: 描述需求详情，比如需求的内容、哪一部分的功能、如何呈现的。/ Describe the details of the feature request, such as the specific content, which module it affects, and how it should be displayed.
+    validations:
+      required: true
+  - type: textarea
+    id: necessity
+    attributes:
+      label: 必要性 / Necessity
+      description: 说明为什么需要这个功能。/ Explain why this feature is necessary, rather than just based on personal needs.
+    validations:
+      required: true

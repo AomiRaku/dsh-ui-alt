@@ -1,0 +1,30 @@
+name: 问题反馈 / Bug Report
+description: 创建问题反馈帮助我们定位问题和改进。/ Create a report to help us improve.
+title: "【BUG】"
+labels:
+  - bug
+assignees: []
+body:
+  - type: input
+    id: dsh-version
+    attributes:
+      label: DSH 版本 / DSH Version
+      description: 请填写当前使用的 DSH 版本。/ The DSH version you are using.
+      placeholder: 0.x.x-rc.x
+    validations:
+      required: true
+  - type: input
+    id: plugin-version
+    attributes:
+      label: dsh-ui-alt 版本 / dsh-ui-alt Version
+      description: 请填写当前使用的 dsh-ui-alt 版本。/ The dsh-ui-alt version you are using.
+      placeholder: 0.x.xxx
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: 描述 / Description
+      description: 描述问题详情。比如如何发生的，如何呈现的。/ Please describe the issue in detail. Such as how it happened and how it shows up.
+    validations:
+      required: true
