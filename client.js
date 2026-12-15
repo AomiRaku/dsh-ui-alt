@@ -6,7 +6,7 @@ window.__ModuleLoader__.load({
 
     const STORAGE_KEY = 'dsh-ui-alt:prefs:v1';
     /* 发版时与 package.json 的 version 一起改：设置页底部会显示这两个值 */
-    const VERSION = '0.2.449';
+    const VERSION = '0.2.450';
     const UPDATED = '2026-12-15';
     const DEFAULTS = {
       radiusDensity: true,
@@ -1230,8 +1230,10 @@ html[data-dcc-stats="on"] [class*="_dock"] > [class*="_root"]:has(button[aria-ha
    activity / usage 两个锚点不再是兄弟，「后面没有其他统计项」这个判断在
    每个包装里都成立，于是两个锚点各挂一个伪元素，出现两个余额。
    所以这里按包装层的兄弟关系找最后一个含统计项的包装；旧版没有包装时
-   仍按锚点本身的兄弟关系判断（并排除被包装覆盖的情况）。 */
-html[data-dcc-balance="on"] [data-composer-dock] [data-slot-item]:has([data-composer-stat]):not(:has(~ [data-slot-item]:has([data-composer-stat]))) [data-composer-stat]::after,
+   仍按锚点本身的兄弟关系判断（并排除被包装覆盖的情况）。
+   注意不能把 :has() 嵌进 :has() 的参数里——CSS 选择器不允许嵌套 :has，
+   整条规则会失效（余额整个消失）。这里用 :not(:has(~ ... 后代)) 代替。 */
+html[data-dcc-balance="on"] [data-composer-dock] [data-slot-item]:has([data-composer-stat]):not(:has(~ [data-slot-item] [data-composer-stat])) [data-composer-stat]::after,
 html[data-dcc-balance="on"] [data-composer-stat]:not([data-slot-item] *):not(:has(~ [data-composer-stat]))::after {
   content: var(--dcc-balance-text, '');
   display: inline-flex;
@@ -1252,7 +1254,7 @@ html[data-dcc-balance="on"] [data-composer-stat]:not([data-slot-item] *):not(:ha
   background-size: 16px 16px;
 }
 /* 低于阈值时整段变红 */
-html[data-dcc-balance="on"][data-dcc-balance-low="on"] [data-composer-dock] [data-slot-item]:has([data-composer-stat]):not(:has(~ [data-slot-item]:has([data-composer-stat]))) [data-composer-stat]::after,
+html[data-dcc-balance="on"][data-dcc-balance-low="on"] [data-composer-dock] [data-slot-item]:has([data-composer-stat]):not(:has(~ [data-slot-item] [data-composer-stat])) [data-composer-stat]::after,
 html[data-dcc-balance="on"][data-dcc-balance-low="on"] [data-composer-stat]:not([data-slot-item] *):not(:has(~ [data-composer-stat]))::after {
   color: var(--dsw-alias-state-error-primary);
 }
